@@ -1,14 +1,6 @@
 # TypeScript Visual Spacing Examples
 
-These examples isolate vertical spacing. They use clear names and braces so the
-intended spacing stands out. Preserve existing expression choices when spacing
-alone addresses the problem.
-
 ## 1. Separate declarations, guards, and the normal path
-
-Each guard is a separate visual unit, even within one validation phase. Do not keep a lookup attached to its guard.
-
-Example:
 
 ```ts
 const account = await findAccount(id);
@@ -21,16 +13,10 @@ if (!account.enabled) {
   return [];
 }
 
-const entries = await loadEntries(account);
-
-return entries;
+return loadEntries(account);
 ```
 
 ## 2. Separate multiline units; group related short declarations
-
-Multiline declarations get breathing room even when their neighbors belong to the same calculation. Range endpoints and summary metrics remain compact pairs.
-
-Example:
 
 ```ts
 const start = range.start;
@@ -44,7 +30,7 @@ const total = sumAmounts(activeEntries);
 const count = activeEntries.length;
 ```
 
-The same boundary applies to multiline object initializers and standalone calls. Do not pad their individual properties or arguments:
+Same for multiline object literals and calls (no blank lines between properties or arguments):
 
 ```ts
 const now = clock.now();
@@ -66,35 +52,14 @@ logger.info("Account disabled");
 
 ## 3. Keep short return preparation compact
 
-A short declaration that only prepares the final return can stay beside it.
-Separate the return after a control-flow block, a standalone effect, a multiline
-statement, or a longer preparation phase.
-
-Example:
-
 ```ts
 function getTotal(entries: Entry[]) {
   const total = sumAmounts(entries);
   return roundCurrency(total);
 }
-
-const totals = groups.map((group) => {
-  const total = sumAmounts(group.entries);
-  return roundCurrency(total);
-});
-```
-
-A return-only body also stays compact; do not expand it with empty lines:
-
-```ts
-function getName(user: User) {
-  return user.name;
-}
 ```
 
 ## 4. Group small mutations; separate distinct effects
-
-Example:
 
 ```ts
 account.enabled = false;
@@ -105,11 +70,9 @@ await repository.save(account);
 await sendDisabledNotification(account);
 ```
 
-Do not insert a blank line between the two assignments. They jointly update the account's disabled state. Saving and notifying are distinct operations, despite belonging to the same business workflow.
-
 ## 5. Separate completed blocks, not attached branches
 
-Example:
+Keep `} else {` together (same for `catch` and `finally`), with no blank lines immediately inside opening or closing braces:
 
 ```ts
 const pending: Entry[] = [];
@@ -127,15 +90,7 @@ await saveEntries(pending);
 return pending.length;
 ```
 
-Keep `} else {` together and do not add padding inside the loop's braces. The same attachment rule applies to `catch` and `finally`.
-
 ## 6. Separate setup, action, and checks in tests
-
-Related setup statements belong together. Give the action its own block, then
-keep related checks together. Empty lines make these phases clear without
-section comments.
-
-Example:
 
 ```ts
 it("disables the account", async () => {
@@ -150,11 +105,6 @@ it("disables the account", async () => {
 ```
 
 ## 7. Separate the main parts of a React component
-
-Keep related state and derived values together. Separate effects, local event
-handlers, and returned JSX when they form distinct parts of the component.
-
-Example:
 
 ```tsx
 function AccountList({ accounts, onSelect }: Props) {
