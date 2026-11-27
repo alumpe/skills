@@ -42,10 +42,10 @@ skip trivial inline code and obvious local helpers.
 
 ## Visual Structure and Control Flow
 
-Load [code-visual-clarity](../code-visual-clarity/SKILL.md) and its linked examples
-when writing, modifying, or reviewing code. It owns the rules for vertical
-spacing, statement grouping, and conditional block layout. Apply it within the
-task's scope; a review-only task remains read-only.
+Load [code-visual-clarity](../code-visual-clarity/SKILL.md) when writing,
+modifying, or reviewing code. It owns the rules for vertical spacing,
+statement grouping, and conditional block layout. Apply it within the task's
+scope; a review-only task remains read-only.
 
 - Replace dense ternaries with explicit branches when both outcomes contain meaningful behavior or are difficult to scan.
 - Preserve concise expressions when their intent is immediately clear.
