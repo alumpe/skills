@@ -31,11 +31,11 @@ Rename unclear code before adding comments to explain it.
 
 ## Comments and Documentation
 
-Load [code-comments](../code-comments/SKILL.md) and its linked examples when
-writing, modifying, or reviewing code, including deciding whether comments or
-documentation are needed. It owns the rules for when to comment, what comments
-should carry, and doc comment brevity. Apply it within the task's scope; a
-review-only task remains read-only.
+Load [code-comments](../code-comments/SKILL.md) when writing, modifying, or
+reviewing code, including deciding whether comments or documentation are needed.
+It owns the rules for when to comment, what comments should carry, and doc
+comment brevity. Apply it within the task's scope; a review-only task remains
+read-only.
 
 Document exported functions, modules, and non-trivial named helpers briefly;
 skip trivial inline code and obvious local helpers.
