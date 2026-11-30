@@ -5,13 +5,13 @@ description: Draw, edit, and export Excalidraw diagrams on a live canvas with th
 
 # Excalidraw
 
-Drive a live Excalidraw canvas with the upstream CLI (tested with 2.1.2), installed and pinned through mise:
+Drive a live Excalidraw canvas with the upstream CLI (tested with 2.2.0), installed and pinned through mise:
 
 ```sh
 mcp-excalidraw-server <command>
 ```
 
-If it isn't on PATH, use `npx -y mcp-excalidraw-server@2.1.2` instead.
+If it isn't on PATH, use `npx -y mcp-excalidraw-server@2.2.0` instead.
 
 Commands below omit that prefix. Results are JSON on stdout, except `describe` (plain text) and, without `--out`, `export` (scene JSON) and SVG `screenshot`/`render` (raw SVG). Exit code 3 means the canvas is unreachable; 4 means the command needs a browser tab.
 
@@ -20,7 +20,7 @@ Commands below omit that prefix. Results are JSON on stdout, except `describe` (
 - **Check:** `status`. `"running": true` means the backend is up; `browserClients` counts open browser tabs. It exits 3 when no canvas is running, which is a normal answer, not an error. Use the URL the CLI reports; respect an existing `EXPRESS_SERVER_URL` or `--url`.
 - **Herdr panel canvas:** a canvas from Herdr's Excalidraw panel runs on a port in 7700–7799 that the user names or pastes as a URL. Address it with `EXCALIDRAW_NO_AUTOSTART=1 mcp-excalidraw-server --url http://127.0.0.1:<port> …`; exit 3 means it was stopped, so tell the user instead of starting a canvas.
 - **Start:** `start`. Canvas commands also autostart the backend.
-- **Stop:** `stop`, only when the user asks. The scene and snapshots live in memory, so export first.
+- **Stop:** `stop`, only when the user asks. Unless `EXCALIDRAW_DATA_DIR` is set, the scene and snapshots live in memory, so export first.
 
 If startup fails, read stderr. For a port conflict, identify the other service (`ss -ltnp 'sport = :3000'`, `docker ps --filter publish=3000`) and tell the user. Do not stop it or switch ports yourself.
 
@@ -44,7 +44,7 @@ If startup fails, read stderr. For a port conflict, identify the other service (
 
 4. `screenshot --out <file>.png`, look at the image, and fix [quality issues](#quality-check) before adding more. Add `--scale 2` for dense diagrams, or `--ids a,b` / `--frame <id>` to render one part.
 5. Tidy with `arrange align|distribute`, then screenshot the final state again.
-6. Save with `export --out <name>.excalidraw`. For important deliverables, check the saved file too, since export and the canvas can differ: `render <name>.excalidraw --out <name>-check.png` draws a file without the canvas. For an image deliverable, use `screenshot --out <name>.png` or `.svg`. Use `share` only when the user wants an external link; anyone with the full link can view the upload.
+6. Save with `export --out <name>.excalidraw`. For important deliverables, check the saved file too, since export and the canvas can differ: `render <name>.excalidraw --out <name>-check.png` draws a file without the canvas. For an image deliverable, use `screenshot --out <name>.png` (add `--embed-scene`, PNG only, for an editable `.excalidraw.png` that can be re-imported or rendered later) or `.svg`. Use `share` only when the user wants an external link; anyone with the full link can view the upload.
 
 ## Element rules
 
@@ -56,7 +56,7 @@ If startup fails, read stderr. For a port conflict, identify the other service (
 
 ## Editing
 
-Get IDs and positions from `describe`, then use `update <id> --set '{...}'`, `delete <id>`, or several changes in one `apply`. `apply` is not atomic: earlier changes stay if a later one fails, so inspect the scene before retrying.
+Get IDs and positions from `describe` (or `selection` for elements currently selected in the browser tab), then use `update <id> --set '{...}'`, `delete <id>`, or several changes in one `apply`. `apply` is not atomic: earlier changes stay if a later one fails, so inspect the scene before retrying.
 
 Run `snapshot save <name>` before risky edits; `snapshot restore <name>` replaces the whole scene. `import --replace` and `clear --yes` wipe the scene, so snapshot or export first.
 

@@ -1,8 +1,8 @@
 # Excalidraw CLI Cheatsheet
 
-Tested against `mcp-excalidraw-server` 2.1.2. Prefix every command with `mcp-excalidraw-server` (pinned in mise); `help <command>` shows usage. After a version bump, check `--version` and recheck the version-specific notes.
+Tested against `mcp-excalidraw-server` 2.2.0. Prefix every command with `mcp-excalidraw-server` (pinned in mise); `help <command>` shows usage. After a version bump, check `--version` and recheck the version-specific notes.
 
-Default URL: http://127.0.0.1:3000, overridden by `EXPRESS_SERVER_URL` or `--url <url>`. `EXCALIDRAW_NO_AUTOSTART=1` disables autostart; `start` still works.
+Default URL: http://127.0.0.1:3000, overridden by `EXPRESS_SERVER_URL` or `--url <url>`. `EXCALIDRAW_NO_AUTOSTART=1` disables autostart; `start` still works. Set `EXCALIDRAW_DATA_DIR` to persist elements, images, and snapshots across canvas restarts.
 
 ## Commands
 
@@ -13,22 +13,23 @@ Default URL: http://127.0.0.1:3000, overridden by `EXPRESS_SERVER_URL` or `--url
 | `add [file\|-]` | Create elements from a JSON array (file or stdin); `add --one '{...}'` for one element |
 | `apply [file\|-]` | `{"create": [...], "update": [{"id": "a", "set": {...}}], "delete": ["id"]}`. Not atomic. Updates take `set` or direct fields, not both |
 | `get <id>` | One element |
+| `selection` | Element IDs currently selected in the most recently active canvas tab |
 | `query` | `--type rectangle`, `--bbox x0,y0,x1,y1`, `--filter key=value` (nested keys like `label.text=API` work), `--filter-json '{...}'` |
 | `update <id> --set '{...}'` | Change properties |
 | `delete <id> [...]` | Delete elements |
 | `describe` | Plain-text summary: IDs, positions, labels, groups, bounding box. Connections list only natively bound arrows (after a sync); check CLI arrows with `get <arrow-id>` or `query --filter start.id=<id>` |
-| `screenshot` | Renders on the server, no tab needed. PNG to `--out file.png` (without `--out`: JSON with a temp path). `--format svg` or a `.svg` path (raw SVG on stdout without `--out`; fonts embedded unless `--no-embed-fonts`). `--scale 1-4`, `--dark`, `--padding N`, `--no-background`, `--ids a,b`, `--frame <id>`. `--renderer browser` renders in an open tab instead |
-| `render [file\|-]` | Render a `.excalidraw` or `.excalidraw.md` file to PNG/SVG without a canvas server. Same flags as `screenshot` except `--renderer` |
+| `screenshot` | Renders on the server, no tab needed. PNG to `--out file.png` (without `--out`: JSON with a temp path). `--embed-scene` embeds the scene for an editable PNG (PNG only). `--format svg` or a `.svg` path (raw SVG on stdout without `--out`; fonts embedded unless `--no-embed-fonts`). `--scale 1-4`, `--dark`, `--padding N`, `--no-background`, `--ids a,b`, `--frame <id>`. `--renderer browser` renders in an open tab instead |
+| `render [file\|-]` | Render a `.excalidraw`, `.excalidraw.md`, or embedded-scene `.png` to PNG/SVG without a canvas server. Same flags as `screenshot` except `--renderer` |
 | `mermaid [file\|-]` | Add converted elements to the scene. Needs a tab; exit 0 only confirms the request was sent |
 | `export` | `.excalidraw` JSON to `--out file` or stdout. A `.md` path, or `--format obsidian`, writes Obsidian format |
-| `import [file\|-]` | Load `.excalidraw` or `.excalidraw.md`. Merges by default, overwriting matching IDs. `--replace` replaces the scene; a failed import leaves it unchanged |
-| `snapshot save\|list\|restore [name]` | In-memory snapshots, lost on restart. `save`/`restore` need a name; `restore` replaces the scene, or leaves it unchanged if the restore fails |
+| `import [file\|-]` | Load `.excalidraw`, `.excalidraw.md`, or embedded-scene `.png`. Merges by default, overwriting matching IDs. `--replace` replaces the scene; a failed import leaves it unchanged |
+| `snapshot save\|list\|restore [name]` | Named snapshots (in-memory unless `EXCALIDRAW_DATA_DIR` is set). `save`/`restore` need a name; `restore` replaces the scene, or leaves it unchanged if the restore fails |
 | `arrange align --ids a,b --to left\|center\|right\|top\|middle\|bottom` | Align 2+ elements |
 | `arrange distribute --ids a,b,c --to horizontal\|vertical` | Space 3+ elements evenly |
 | `arrange group --ids a,b` / `arrange ungroup --group <groupId>` | Group or ungroup |
 | `arrange lock\|unlock --ids a,b` | Lock in the UI only; `update` still works |
 | `arrange duplicate --ids a,b [--offset 20,20]` | Clone with an offset. Copied arrows keep the original endpoints |
-| `share` | Upload an encrypted copy and return an excalidraw.com link |
+| `share` | Upload an encrypted copy and return a link (defaults to excalidraw.com; override with `EXCALIDRAW_SHARE_UPLOAD_URL` and `EXCALIDRAW_SHARE_BASE_URL`) |
 | `clear --yes` | Remove all elements |
 
 Exit codes: 0 ok, 1 error, 2 usage, 3 canvas unreachable or wrong service, 4 browser tab required (only `mermaid` and `screenshot --renderer browser`).
