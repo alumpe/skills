@@ -25,11 +25,13 @@ All app views live under `/app/#/...`. Once an organization is selected, you can
 | `#/planner` | Dienstplan |
 | `#/evaluation` | Auswertung |
 | `#/myemployees` | Mitarbeiter list |
-| `#/editemployee/<id>` | Employee detail view |
+| `#/editemployee/<id>/` | Employee detail view (keep the trailing slash) |
 | `#/absences` | Abwesenheiten |
 | `#/documents` | Dokumente (when enabled) |
 | `#/settings/settings.overview` | Einstellungen hub (links to all settings sections) |
 | `#/myaccount/myaccount.settings` | Mein Account |
+
+A URL that matches no route redirects to `#/blank`, an empty page. Routes with path parameters need every segment, even an empty one: `#/editemployee/<id>` without the trailing slash lands on `#/blank`.
 
 Additional modules (such as `Spezielle Tage` and `Externe Daten`) sit under the `Mehr` menu in the navigation bar. For specific settings pages (such as Betriebe or Rechteverwaltung), open `#/settings/settings.overview` and follow its labeled links.
 
