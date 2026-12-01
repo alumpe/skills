@@ -12,7 +12,8 @@ description: >
 ## Staging web app and browser login
 
 - Load the `agent-browser` skill to drive the browser.
-- URL: `https://app.staging.gastromatic.de/` (redirects to Keycloak login, then to `#/organizationDashboard`).
+- URL: `https://app.staging.gastromatic.de/` (redirects to Keycloak login, then to `/app/#/organizationDashboard`).
+- Read [web-app-navigation.md](web-app-navigation.md) for guidance on logging in and navigating the web app.
 - Credentials live in global shell environment variables:
   - `STAGING_TEST_ACCOUNT_EMAIL`
   - `STAGING_TEST_ACCOUNT_PASSWORD`
