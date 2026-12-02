@@ -17,7 +17,9 @@ description: >
 - Credentials live in global shell environment variables:
   - `STAGING_TEST_ACCOUNT_EMAIL`
   - `STAGING_TEST_ACCOUNT_PASSWORD`
-- Never print `STAGING_TEST_ACCOUNT_PASSWORD` or write it into files. Pass `"$STAGING_TEST_ACCOUNT_EMAIL"` and `"$STAGING_TEST_ACCOUNT_PASSWORD"` directly to shell commands.
+  - `STAGING_EMPLOYEE_LOGIN_PASSWORD`: Keycloak password for employee logins made with `create_employee_login`.
+- Never print the password variables or write them into files. Pass them as `"$STAGING_TEST_ACCOUNT_EMAIL"`, `"$STAGING_TEST_ACCOUNT_PASSWORD"`, and `"$STAGING_EMPLOYEE_LOGIN_PASSWORD"` directly to shell commands.
+- To log in as an employee, use the email from `create_employee_login` with `STAGING_EMPLOYEE_LOGIN_PASSWORD`. Keycloak can take about 2 minutes to sync a new login.
 - Staging is shared by all developers at gastromatic. Work only inside organizations owned by the staging test account.
 
 ## Test data (`gastromatic-staging` MCP)
