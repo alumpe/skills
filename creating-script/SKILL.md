@@ -37,6 +37,8 @@ Have it find:
 
 Do not design the script blind. Reuse the closest existing pattern.
 
+For a read-only export example, see `scripts/payroll-sage-missing-personal-info/` on the `al/onetime-script-parking-lot` branch of `hr-manager-service`.
+
 ## Clarify First
 
 If any of these are unclear, ask the user before implementing — one question
@@ -86,10 +88,11 @@ Prefer existing repo wrappers and helpers before hand-rolling setup.
 
 For scripts that use the standard hr-manager-service DB setup, prefer this shape:
 
+- import the Mongoose session plugin first (see below)
 - initialize MikroORM with `runMigrations: false`
 - initialize Mongoose
 - keep database bootstrap in the top-level flow of `index.ts`
-- create the `EntityManager` in `index.ts`
+- get the `EntityManager` in `index.ts`
 - run the main async function in `try`
 - log top-level errors
 - close resources in `finally`
@@ -99,18 +102,30 @@ Short-lived scripts should clean up connections.
 
 `index.ts` owns ORM bootstrap.
 
-- if the script needs PostgreSQL access, create or obtain the `EntityManager` in `index.ts`
-- if the script uses `withDataSources`, treat that top-level call as the request-context boundary
-- pass `EntityManager`, `dataSources`, or `context.orm` into helper files explicitly
+- if the script needs PostgreSQL access, call `withDataSources` from `index.ts` and use `context.em`, or fork `orm.em` there when not using `withDataSources`
+- each top-level `withDataSources` call creates a request context. Nested calls throw by default and reuse the existing request context if explicitly allowed.
+- pass only the dependencies each helper needs: the `EntityManager` for direct PostgreSQL access (`context.em` inside `withDataSources`), and `dataSources` only if the helper uses them
 - do not import the global `orm` singleton from `src/mikro-orm/orm` inside `load-targets.ts`, `apply-changes.ts`, `output.ts`, or other helper files
 - do not call `orm.em.fork()` inside helper files unless that file is itself the top-level bootstrap file
+
+### Mongoose session plugin first
+
+If the script uses Mongoose, make `src/mongoose/register-session-plugin` the first import in `index.ts`. The plugin only applies to models compiled after it is registered, and `@gastromatic/models` compiles its models on import, including when another file imports it. If the plugin import comes too late, `initMongoose()` throws.
+
+Many older scripts under `scripts/` lack this import. Do not copy their bootstrap.
+
+```ts
+// Must be imported before @gastromatic/models. See src/mongoose/register-session-plugin.ts
+import '../../src/mongoose/register-session-plugin';
+```
 
 ## `index.ts`
 
 At the top of `index.ts`:
 
 - add a short comment block with the run command
-- put the config section directly below it
+- then the imports, starting with the Mongoose session plugin if the script uses Mongoose
+- put the config section directly below the imports
 
 Show a directly copyable run command:
 
@@ -177,7 +192,7 @@ Do not put target-loading, write-execution, or output-formatting logic here when
 - return structured target data to `index.ts`
 - accept explicit inputs from `index.ts`
 - pass services, data sources, database handles, and target-related config in explicitly
-- if PostgreSQL reads are needed, accept an `EntityManager` or `context.orm` explicitly from `index.ts`
+- if PostgreSQL reads are needed, accept an `EntityManager` (`context.em`) explicitly from `index.ts`
 - do not import the global `orm` singleton here
 - do not create a new request context or hidden ORM fork here
 
@@ -247,9 +262,10 @@ Base checks:
 - logging uses `console.*` statements, not a custom logger or logging abstraction
 - logs make the script's major steps, skips, and caught failures visible for human review
 - output or logs are understandable for human review
+- if Mongoose is used, `src/mongoose/register-session-plugin` is the first import in `index.ts`
 - DB bootstrap stays in `index.ts`, not in helper files or task-specific logic
 - helper files do not import the global `orm` singleton from `src/mikro-orm/orm`
-- PostgreSQL access is passed into helpers explicitly as `EntityManager`, `dataSources`, or `context.orm`
+- PostgreSQL access is passed into helpers explicitly as `EntityManager` (`context.em`) or `dataSources`
 - cleanup and exit behavior fit a short-lived script
 
 For mutating scripts:
