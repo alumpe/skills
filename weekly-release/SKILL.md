@@ -41,8 +41,8 @@ For each repository:
 
 - List added migrations between `origin/main` and `origin/develop`:
   `git diff --diff-filter=A --name-only origin/main..origin/develop -- src/migrations scripts/migrations`
-- Read each new migration, relevant application code on `main` and `develop`, and `README.md` / `DEPLOY_NOTES.md` on `develop` to verify commands, compatibility, rollout timing, and rollback or runtime risks.
-- Stop and ask before publishing if a migration breaks the running version without a safe transition, conflicts with deployment notes, or cannot run safely in a single `--startWith` data batch.
+- Read each new migration, relevant application code on `main` and `develop`, and `DEPLOY_NOTES.md`, `setup.md`, and `docs/secrets.md` on `develop` to verify commands, compatibility, rollout timing, and rollback or runtime risks.
+- Do not block PR creation on migration concerns. Instead, note anything unusual or risky in both the PR description (step 3) and your final report: ordering or compatibility constraints (such as needing to run before rollout, only after old instances stop, or outside a single `--startWith` batch), destructive or irreversible changes, potentially long-running locks or backfills, or conflicts with deployment notes or unclear runner commands.
 
 ## 3. Create or update the PRs
 
@@ -54,7 +54,7 @@ For each repository:
      - If there are no new migrations, publish only `- [ ] No new migrations in this release` with no commands.
      - Otherwise, include only the applicable subsections (`### MikroORM schema migrations` for `src/migrations/`, `### Data migrations` for `scripts/migrations/`), sorted by ascending version. Give each item a `develop` SHA-pinned GitHub file link and a one-line description.
      - Include only the verified commands shown in [example-pr-body.md](example-pr-body.md): schema status once, `migration:up -o <ClassName>` under each schema migration, and the dry-run and live `--startWith <lowestVersion>` commands once for data migrations.
-     - Keep setup steps, credential notes, timing rationale, and risk notes out of the PR body; put them in your final report instead.
+     - Keep routine setup steps, credential notes, and normal timing explanations out of the PR body. Only add a short note under `## Scripts to Run` when step 2 found a migration warning or open question (ordering constraint, high-risk change, doc conflict, or unclear command).
    - `## Release Order`: numbered list in the fixed order at the top of this skill, linking changed repositories to their release PR URL and listing unchanged ones as plain text with `(no changes)`.
 
 Skip `gh pr edit` when a PR's body already matches.
