@@ -2,8 +2,8 @@
 name: git-github
 description: >
   Use whenever interacting with Git repositories or GitHub, including branches,
-  staging, commits, pushes, pull requests, merge conflicts, or other git/gh
-  operations. Defines safety guardrails and conventions.
+  worktrees, staging, commits, pushes, pull requests, merge conflicts, or other
+  git/gh operations. Defines safety guardrails and conventions.
 ---
 
 # Git & GitHub
@@ -17,3 +17,8 @@ description: >
   - Commits: load [commit-message](../commit-message/SKILL.md)
   - Pull requests: load [pull-request-description](../pull-request-description/SKILL.md)
   - Merge conflicts: load [resolving-merge-conflicts](../resolving-merge-conflicts/SKILL.md)
+
+## Worktrees
+
+- **Location**: Use `.worktrees/<name>` if `.worktrees/` exists in the repo, otherwise `~/worktrees/<repo>/<name>` (kebab-case, replacing `/` in the branch name with `-`).
+- **Post-create setup**: Check `AGENTS.md` and `package.json` for setup scripts (such as `npm run refresh:staging` or `npm run refresh:production` to install packages and generate GraphQL types); otherwise install dependencies (for example `npm ci` or `bun install`) before running checks.
