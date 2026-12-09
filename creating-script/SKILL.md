@@ -89,6 +89,7 @@ Prefer existing repo wrappers and helpers before hand-rolling setup.
 For scripts that use the standard hr-manager-service DB setup, prefer this shape:
 
 - import the Mongoose session plugin first (see below)
+- right below the imports, call `dotenv.config()`, then `initScriptLogging()` from `src/logging/setup`, in `index.ts` only (without it, slog drops repo logs below `warn`)
 - initialize MikroORM with `runMigrations: false`
 - initialize Mongoose
 - keep database bootstrap in the top-level flow of `index.ts`
@@ -125,7 +126,8 @@ At the top of `index.ts`:
 
 - add a short comment block with the run command
 - then the imports, starting with the Mongoose session plugin if the script uses Mongoose
-- put the config section directly below the imports
+- then `dotenv.config()` and `initScriptLogging()`
+- put the config section directly below those
 
 Show a directly copyable run command:
 
@@ -263,6 +265,7 @@ Base checks:
 - logs make the script's major steps, skips, and caught failures visible for human review
 - output or logs are understandable for human review
 - if Mongoose is used, `src/mongoose/register-session-plugin` is the first import in `index.ts`
+- `index.ts` calls `initScriptLogging()`
 - DB bootstrap stays in `index.ts`, not in helper files or task-specific logic
 - helper files do not import the global `orm` singleton from `src/mikro-orm/orm`
 - PostgreSQL access is passed into helpers explicitly as `EntityManager` (`context.em`) or `dataSources`
